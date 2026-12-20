@@ -347,6 +347,15 @@ msgstr "%s horaris"
 msgid "%s periods"
 msgstr "%s períodes"
 
+msgid "%s–%s of %s"
+msgstr "%s–%s de %s"
+
+msgid "Page %s of %s"
+msgstr "Pàgina %s de %s"
+
+msgid "Per page"
+msgstr "Per pàgina"
+
 msgid "Tags"
 msgstr "Etiquetes"
 

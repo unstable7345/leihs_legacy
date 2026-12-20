@@ -12,6 +12,8 @@ class Manage::OrdersController < Manage::ApplicationController
       format.html
       format.json do
         @orders = Order.filter2(params, nil, current_inventory_pool)
+        # before the order by user, which the count can't have
+        total_count = @orders.total_entries unless params[:disable_total_count] == 'true'
 
         if params[:order_by_created_at_group_by_user]
           @orders = @orders.select('orders.*').select(
@@ -23,9 +25,8 @@ class Manage::OrdersController < Manage::ApplicationController
           ).reorder('newest_created_at_per_user desc, user_id, created_at desc')
         end
 
-        set_pagination_header @orders, disable_total_count: (
-          params[:disable_total_count] == 'true' ? true : false
-        )
+        set_pagination_header @orders, custom_count: total_count,
+                                       disable_total_count: total_count.nil?
       end
     end
   end

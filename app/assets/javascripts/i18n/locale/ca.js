@@ -493,6 +493,18 @@ window.i18n.locale_data = {
          null,
          "%s períodes"
       ],
+      "%s–%s of %s": [
+         null,
+         "%s–%s de %s"
+      ],
+      "Page %s of %s": [
+         null,
+         "Pàgina %s de %s"
+      ],
+      "Per page": [
+         null,
+         "Per pàgina"
+      ],
       "Tags": [
          null,
          "Etiquetes"

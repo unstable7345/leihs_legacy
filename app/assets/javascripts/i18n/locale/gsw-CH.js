@@ -3068,6 +3068,18 @@ window.i18n.locale_data = {
          null,
          "%s Ziitrüüm"
       ],
+      "%s–%s of %s": [
+         null,
+         "%s–%s vo %s"
+      ],
+      "Page %s of %s": [
+         null,
+         "Siite %s vo %s"
+      ],
+      "Per page": [
+         null,
+         "Pro Siite"
+      ],
       "Tags": [
          null,
          "Etikette"

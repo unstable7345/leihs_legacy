@@ -1,0 +1,20 @@
+<div class='list-pages'>
+  <div>{{>rangeText}}</div>
+  <div class='list-pages-buttons'>
+    {{if totalPages > 1}}
+    <button class='button white small' data-go-to-page='{{>page - 1}}' {{if page == 1}}disabled{{/if}} type='button'>
+      <i class='fa fa-chevron-left'></i> {{jed "Previous"/}}
+    </button>
+    <span>{{>pageText}}</span>
+    <button class='button white small' data-go-to-page='{{>page + 1}}' {{if page == totalPages}}disabled{{/if}} type='button'>
+      {{jed "Next"/}} <i class='fa fa-chevron-right'></i>
+    </button>
+    {{/if}}
+  </div>
+  <label>
+    {{jed "Per page"/}}
+    <select autocomplete='off' name='per_page'>
+      {{for sizes}}<option value='{{>size}}' {{if selected}}selected{{/if}}>{{>size}}</option>{{/for}}
+    </select>
+  </label>
+</div>

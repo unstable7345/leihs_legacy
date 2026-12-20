@@ -2332,6 +2332,15 @@ msgstr ""
 msgid "%s periods"
 msgstr ""
 
+msgid "%s–%s of %s"
+msgstr ""
+
+msgid "Page %s of %s"
+msgstr ""
+
+msgid "Per page"
+msgstr ""
+
 msgid "Tags"
 msgstr ""
 

@@ -14,7 +14,7 @@ class window.App.OrdersIndexController extends Spine.Controller
     new App.UserCellTooltipController {el: @el}
     new App.OrdersApproveController {el: @el, approved: @orderApproved}
     rejecting = new App.OrdersRejectController {el: @el, async: true, callback: (reason)=> @orderRejected rejecting, reason}
-    @pagination = new App.OrdersPaginationController {el: @list, fetch: @fetch}
+    @pages = new App.ListPagesController {el: @el.find("#list-pages"), storageKey: "ordersPerPage", fetch: @fetch}
     @search = new App.ListSearchController {el: @el.find("#list-search"), reset: @reset}
     @filter = new App.ListFiltersController {el: @el.find("#list-filters"), reset: @reset}
     @range = new App.ListRangeController {el: @el.find("#list-range"), reset: @reset}
@@ -22,25 +22,27 @@ class window.App.OrdersIndexController extends Spine.Controller
     do @reset
 
   reset: =>
-    @orders = {}
-    @finished = false
+    @pages.page = 1
+    do @fetch
+
+  fetch: =>
+    # only the answer to the last request is shown
+    request = @request = {}
     @list.html App.Render "manage/views/lists/loading"
-    @fetch 1, @list
-    @pagination.page = 1
+    @fetchOrders().done (data, status, xhr)=>
+      return unless request == @request
+      return unless @pages.set JSON.parse(xhr.getResponseHeader("X-Pagination"))
+      orders = (App.Order.find(datum.id) for datum in data)
+      @fetchUsers(orders).done =>
+        @fetchReservations orders, =>
+          @fetchArticles orders, =>
+            @render orders if request == @request
 
-  fetch: (page, target)=>
-    @fetchOrders(page).done =>
-      @fetchUsers(page).done =>
-        @fetchReservations page, =>
-          @fetchArticles page, =>
-            if @orders[page]
-              @render target, @orders[page], page
-
-  fetchOrders: (page)=>
+  fetchOrders: =>
     data = $.extend @tabs.getData(), $.extend @filter.getData(),
-      disable_total_count: true
       search_term: @search.term()
-      page: page
+      page: @pages.page
+      per_page: @pages.perPage
       range: @range.get()
       order_by_created_at_group_by_user: true
 
@@ -51,15 +53,10 @@ class window.App.OrdersIndexController extends Spine.Controller
       data = $.extend data, { to_be_verified: true }
 
     App.Order.ajaxFetch({ data: $.param data })
-    .done (data, status, xhr) =>
-      @pagination.set JSON.parse(xhr.getResponseHeader("X-Pagination"))
-      @finished = true if data.length == 0
-      orders = (App.Order.find(datum.id) for datum in data)
-      @orders[page] = orders
 
-  fetchReservations: (page, callback)=>
-    ids = _.map @orders[page], (o) -> o.id
-    do callback unless ids.length
+  fetchReservations: (orders, callback)=>
+    ids = _.map orders, (o) -> o.id
+    return do callback unless ids.length
     done = _.after Math.ceil(ids.length/50), callback
     _(ids).each_slice 50, (slice)=>
       App.Reservation.ajaxFetch
@@ -68,8 +65,8 @@ class window.App.OrdersIndexController extends Spine.Controller
       .done done
 
   # the models and options of the reservations, for their names
-  fetchArticles: (page, callback)=>
-    reservations = _.flatten _.map @orders[page], (o) -> o.reservations().all()
+  fetchArticles: (orders, callback)=>
+    reservations = _.flatten _.map orders, (o) -> o.reservations().all()
     missing = (klass, key)-> _.filter _.uniq(_.compact(_.pluck(reservations, key))), (id)-> not klass.exists(id)?
     requests = []
     for [klass, key] in [[App.Model, "model_id"], [App.Option, "option_id"]]
@@ -82,8 +79,8 @@ class window.App.OrdersIndexController extends Spine.Controller
     done = _.after requests.length, callback
     request.always(-> do done) for request in requests
 
-  fetchUsers: (page)=>
-    ids = _.filter (_.map @orders[page], (c) -> c.user_id), (id) -> not App.User.exists(id)?
+  fetchUsers: (orders)=>
+    ids = _.filter (_.map orders, (c) -> c.user_id), (id) -> not App.User.exists(id)?
     return {done: (c)=>c()} unless ids.length
     App.User.ajaxFetch
       data: $.param
@@ -93,12 +90,11 @@ class window.App.OrdersIndexController extends Spine.Controller
       users = (App.User.find datum.id for datum in data)
       App.User.fetchDelegators users
 
-  render: (target, data, page)=>
-    target.removeClass('loading-page')
-    target.html App.Render "manage/views/orders/table/line", data, @renderOptions()
-    if !@finished && $('.loading-page').length == 0
-      nextPage = page + 1
-      @list.append(App.Render("manage/views/lists/loading_page", nextPage, {page: nextPage}))
+  render: (orders)=>
+    @list.html if orders.length
+      App.Render "manage/views/orders/table/line", orders, @renderOptions()
+    else
+      App.Render "manage/views/lists/no_results"
     do @updateToggleAll
 
   renderOptions: => { accessRight: App.AccessRight, currentUserRole: App.User.current.role, expanded: @expanded }

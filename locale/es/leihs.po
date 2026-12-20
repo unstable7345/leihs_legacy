@@ -337,6 +337,15 @@ msgstr "%s horarios"
 msgid "%s periods"
 msgstr "%s períodos"
 
+msgid "%s–%s of %s"
+msgstr "%s–%s de %s"
+
+msgid "Page %s of %s"
+msgstr "Página %s de %s"
+
+msgid "Per page"
+msgstr "Por página"
+
 msgid "Tags"
 msgstr "Etiquetas"
 

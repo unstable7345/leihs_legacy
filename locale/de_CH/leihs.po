@@ -2422,6 +2422,15 @@ msgstr "%s Zeitfenster"
 msgid "%s periods"
 msgstr "%s Zeiträume"
 
+msgid "%s–%s of %s"
+msgstr "%s–%s von %s"
+
+msgid "Page %s of %s"
+msgstr "Seite %s von %s"
+
+msgid "Per page"
+msgstr "Pro Seite"
+
 msgid "Tags"
 msgstr "Etiketten"
 

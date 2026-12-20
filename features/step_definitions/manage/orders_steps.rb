@@ -77,12 +77,19 @@ Then(/^this order contains a model from a group whose orders require verificatio
   end
 end
 
+When(/^I show (\d+) orders per page$/) do |number|
+  within '#list-pages' do
+    select number, from: 'per_page'
+  end
+  find('#contracts .line', match: :first)
+end
+
 When(/^I view the tab "(.*?)"$/) do |tab|
   find('.inline-tab-navigation .inline-tab-item', text: tab).click
 end
 
 Then(/^I see all verifiable orders$/) do
-  step 'I scroll to the end of the list'
+  step 'I show 100 orders per page'
   @contracts = \
     @current_inventory_pool
     .orders
@@ -101,7 +108,7 @@ Then(/^these orders are ordered by creation date$/) do
 end
 
 Then(/^I see all pending verifiable orders$/) do
-  step 'I scroll to the end of the list'
+  step 'I show 100 orders per page'
   @contracts = \
     @current_inventory_pool
     .orders
@@ -178,7 +185,7 @@ Then(/^I cannot hand over orders$/) do
 end
 
 Then(/^I see all verified and approved orders$/) do
-  step 'I scroll to the end of the list'
+  step 'I show 100 orders per page'
   @contracts = \
     @current_inventory_pool
     .orders
@@ -198,7 +205,7 @@ Then(/^I see the order's status on the order line$/) do
 end
 
 Then(/^I see all verifiable rejected orders$/) do
-  step 'I scroll to the end of the list'
+  step 'I show 100 orders per page'
   @contracts = \
     @current_inventory_pool
     .orders
@@ -217,7 +224,7 @@ When(/^I uncheck the filter "(.*?)"$/) do |filter|
 end
 
 Then(/^I see orders placed by users in groups requiring verification$/) do
-  step 'I scroll to the end of the list'
+  step 'I show 100 orders per page'
   within '#contracts' do
     @contracts = \
       @current_inventory_pool

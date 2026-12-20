@@ -2240,6 +2240,15 @@ msgstr "%s time slots"
 msgid "%s periods"
 msgstr "%s periods"
 
+msgid "%s–%s of %s"
+msgstr "%s–%s of %s"
+
+msgid "Page %s of %s"
+msgstr "Page %s of %s"
+
+msgid "Per page"
+msgstr "Per page"
+
 msgid "Tags"
 msgstr "Tags"
 

@@ -2301,6 +2301,15 @@ msgstr "%s Zitfänschter"
 msgid "%s periods"
 msgstr "%s Ziitrüüm"
 
+msgid "%s–%s of %s"
+msgstr "%s–%s vo %s"
+
+msgid "Page %s of %s"
+msgstr "Siite %s vo %s"
+
+msgid "Per page"
+msgstr "Pro Siite"
+
 msgid "Tags"
 msgstr "Etikette"
 
