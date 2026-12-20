@@ -57,6 +57,16 @@
                     :autocomplete => :off }
                   %span= _("No verification required")
 
+      .orders-table-row.orders-table-header
+        %div= _("Name")
+        %div= _("Item")
+        %div= _("Starts")
+        %div= _("Ends")
+        %div= _("Purpose")
+        %div= _("State")
+        .text-align-right
+          %button.button.white.small.invisible{type: "button", "data-toggle-all-orders" => true}= _("Open all")
+
       #contracts.list-of-lines.even.separated-top.padding-bottom-s.min-height-l
         .height-s
         %img.margin-horziontal-auto.margin-top-xxl.margin-bottom-xxl{:src => asset_path("loading.gif")}

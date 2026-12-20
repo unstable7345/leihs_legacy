@@ -2404,6 +2404,24 @@ msgstr "Inventarcode bearbeiten"
 msgid "In package %s, also booked: %s"
 msgstr "Im Paket %s, ebenfalls reserviert: %s"
 
+msgid "Starts"
+msgstr "Beginn"
+
+msgid "Ends"
+msgstr "Ende"
+
+msgid "Open all"
+msgstr "Alle öffnen"
+
+msgid "Close all"
+msgstr "Alle schliessen"
+
+msgid "%s time slots"
+msgstr "%s Zeitfenster"
+
+msgid "%s periods"
+msgstr "%s Zeiträume"
+
 msgid "Tags"
 msgstr "Etiketten"
 

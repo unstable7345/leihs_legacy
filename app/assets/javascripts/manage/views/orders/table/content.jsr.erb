@@ -1,0 +1,52 @@
+<div class='orders-table-row'>
+  <div class='order-person'>
+    {{partial 'manage/views/users/cell' user() '{"grid":"order-user"}'/}}
+    <div class='order-note'>{{diffToday created_at/}}</div>
+  </div>
+  {{if articles().length > 1}}
+  <div>
+    <button aria-controls='order-articles-{{>id}}' aria-expanded='{{if ~expanded}}true{{else}}false{{/if}}' class='order-toggle' data-order-toggle type='button'>
+      <i class='fa fa-chevron-right'></i>
+      <strong>{{include tmpl='manage/views/reservations/cell'/}}</strong>
+    </button>
+    <div class='order-note order-names text-ellipsis' title='{{>articleNames()}}'>{{>articleNames()}}</div>
+  </div>
+  {{else}}
+  <div>{{for articles()}}{{include tmpl='manage/views/orders/table/article'/}}{{/for}}</div>
+  {{/if}}
+  {{for period()}}
+  <div>
+    {{weekdayAndDate start_date/}} <strong>{{timeOfDay start_time/}}</strong>
+    {{if count > 1}}<div class='order-note'>{{>countText}}</div>{{/if}}
+  </div>
+  <div>
+    {{if several_days}}{{weekdayAndDate end_date/}}{{/if}} <strong>{{timeOfDay end_time/}}</strong>
+    {{if count == 1}}<div class='order-note'>{{>duration}}</div>{{/if}}
+  </div>
+  {{/for}}
+  <div class='order-purpose'>{{include tmpl='manage/views/purposes/cell'/}}</div>
+  {{if state == 'submitted'}}
+  <div><span class='order-state orange'>{{jed "Pending"/}}</span></div>
+  <div class='line-actions'>{{include tmpl='manage/views/orders/actions_submitted'/}}</div>
+  {{else state == 'approved'}}
+  <div><span class='order-state green'>{{jed "Approved"/}}</span></div>
+  <div class='line-actions'>{{include tmpl='manage/views/orders/actions_approved'/}}</div>
+  {{else state == 'rejected'}}
+  <div class='order-rejected'>
+    <span class='order-state red'>{{jed "Rejected"/}}</span>
+    {{if reject_reason}}<div class='order-note'>{{>reject_reason}}</div>{{/if}}
+  </div>
+  {{/if}}
+</div>
+{{if articles().length > 1}}
+<div class='order-articles' id='order-articles-{{>id}}' {{if !~expanded}}hidden{{/if}}>
+  {{for articles()}}
+  <div class='orders-table-row'>
+    <div></div>
+    <div>{{include tmpl='manage/views/orders/table/article'/}}</div>
+    <div>{{weekdayAndDate start_date/}} <strong>{{timeOfDay start_time/}}</strong></div>
+    <div>{{if several_days}}{{weekdayAndDate end_date/}}{{/if}} <strong>{{timeOfDay end_time/}}</strong></div>
+  </div>
+  {{/for}}
+</div>
+{{/if}}

@@ -1,0 +1,8 @@
+<a class='button white text-ellipsis' href='{{>user().url('hand_over')}}'>
+  {{if ~accessRight.atLeastRole(~currentUserRole, "lending_manager") }}
+  <i class='fa fa-mail-forward'></i>
+  {{jed "Hand Over"/}}
+  {{else}}
+  {{jed "Edit"/}}
+  {{/if}}
+</a>

@@ -98,7 +98,7 @@ Feature: Lending
     When I choose to see all results, I receive a separate list with all results from this category
 
   Scenario: Merging the numbers in an item popup
-    Given I navigate to the open orders
+    Given I navigate to the hand over visits
     And I click on the number of items in a line
     And I see one line per model
     And each line shows the sum of items of the respective model

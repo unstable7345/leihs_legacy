@@ -19,7 +19,7 @@ class window.App.OrdersRejectController extends Spine.Controller
       buttons = $(@trigger).closest(".line-actions-column")
       if buttons
         buttons.replaceWith('<div class="col2of8 line-col line-actions-column"><strong>' + _jed("Rejected") + '</strong></div>')
-    callback.call @
+    callback.call @, comment
 
   fetchData: (record, callback)=>
     modelIds = []

@@ -39,7 +39,7 @@ Then /^the contract is rejected$/ do
   sleep 1
   if @daily_view_line
     within @daily_view_line do
-      find('.line-actions-column', text: _('Rejected'))
+      find('.order-state', text: _('Rejected'))
     end
   end
 

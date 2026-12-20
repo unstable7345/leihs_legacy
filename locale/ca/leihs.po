@@ -329,6 +329,24 @@ msgstr "Editar el codi d'inventari"
 msgid "In package %s, also booked: %s"
 msgstr "Dins de %s, també reservat: %s"
 
+msgid "Starts"
+msgstr "Inici"
+
+msgid "Ends"
+msgstr "Final"
+
+msgid "Open all"
+msgstr "Obrir-los tots"
+
+msgid "Close all"
+msgstr "Tancar-los tots"
+
+msgid "%s time slots"
+msgstr "%s horaris"
+
+msgid "%s periods"
+msgstr "%s períodes"
+
 msgid "Tags"
 msgstr "Etiquetes"
 

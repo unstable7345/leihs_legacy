@@ -1,0 +1,107 @@
+// The list of orders as a table: the header and each row (an order, or an
+// article of an opened order) share the same columns
+
+.orders-table-row
+  align-items: center
+  column-gap: $space-m
+  display: grid
+  grid-template-columns: minmax(0, 15fr) minmax(0, 23fr) minmax(0, 12fr) minmax(0, 11fr) minmax(0, 16fr) minmax(0, 9fr) 184px
+  padding: 0 $space-s 0 $space-m
+
+  > div
+    line-height: 1.35em
+    min-width: 0
+
+    &:not(.line-actions)
+      font-size: $font-size-xs
+
+.orders-table-header
+  color: $grey
+  font-weight: bold
+  padding-bottom: $space-xs
+  padding-top: $space-xs
+
+.line.order-line:not([class*='height'])
+  display: block
+  height: auto
+
+  > .orders-table-row
+    min-height: $space-xxl
+    padding-bottom: $space-xxs * 3
+    padding-top: $space-xxs * 3
+
+  .order-user
+    display: block
+    font-size: inherit
+    line-height: inherit
+    padding: 0
+
+  .line-actions
+    text-align: right
+
+  .order-note
+    color: $grey
+    font-size: 0.92em
+
+  .order-quantity
+    color: $grey
+
+  .order-purpose
+    overflow-wrap: anywhere
+
+  // the reason goes on over the place of the buttons, a rejected order has none
+  .order-rejected
+    grid-column: span 2
+
+  .order-toggle
+    background: none
+    border: 0
+    color: inherit
+    cursor: pointer
+    font: inherit
+    padding: 0
+    text-align: left
+
+    .fa
+      text-align: center
+      transition: transform 0.1s ease-in-out
+      width: 1em
+
+    &[aria-expanded='true'] .fa
+      transform: rotate(90deg)
+
+  .order-names
+    padding-left: 1.4em
+
+  .order-articles
+    background: rgba(200,200,200,0.15)
+    border-top: 1px solid $lightergrey
+    padding: $space-xxs * 2 0
+
+    &[hidden]
+      display: none
+
+    .orders-table-row
+      padding-bottom: $space-xxs
+      padding-top: $space-xxs
+
+      > div:nth-child(2)
+        padding-left: 1.3em
+
+.order-state
+  border-radius: $border-radius-xs
+  display: inline-block
+  font-weight: bold
+  padding: 1px 6px
+
+  &.orange
+    background: rgba($orange, 0.2)
+    color: darken($orange, 25)
+
+  &.green
+    background: rgba($darkgreen, 0.2)
+    color: darken($green, 45)
+
+  &.red
+    background: rgba($red, 0.12)
+    color: $darkred

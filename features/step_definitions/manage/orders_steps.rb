@@ -133,19 +133,27 @@ Then(/^I see the order's creation date on the order line$/) do
   find(@line_css, text: text)
 end
 
-Then(/^I see the number of items on the order line and can view a popup containing the items ordered$/) do
-  sum_quantity = @contract.reservations.map(&:quantity).sum
-  find("#{@line_css} [data-type='lines-cell']", text: "#{sum_quantity} #{n_("Item", "Items", sum_quantity)}")
-    .click
-  within find('.tooltipster-base') do
-    @contract.models.each do |m|
-      page.should have_content m.name
+Then(/^I see the items ordered on the order line$/) do
+  within @line_css do
+    @contract.models.each { |m| expect(page).to have_content m.name }
+    if has_selector?('[data-order-toggle]', wait: 0)
+      sum_quantity = @contract.reservations.map(&:quantity).sum
+      find('[data-order-toggle]', text: "#{sum_quantity} #{n_("Item", "Items", sum_quantity)}").click
+      expect(page).to have_selector('.order-articles .orders-table-row')
     end
   end
 end
 
-Then(/^I see the duration of the order on the order line$/) do
-  expect(find(@line_css).has_content? "#{@contract.max_range} #{n_("day", "days", @contract.max_range)}").to be true
+Then(/^I see the start and the end of the order on the order line$/) do
+  within find(@line_css).find('.orders-table-row', match: :first) do
+    dates = @contract.reservations.map(&:start_date).min,
+            @contract.reservations.map(&:end_date).max
+    dates.each do |date|
+      day, month = date.strftime('%d'), date.strftime('%m')
+      # the order of day and month depends on the language
+      expect(page).to have_content(%r{#{day}[./]#{month}|#{month}[./]#{day}})
+    end
+  end
 end
 
 Then(/^I see the purpose on the order line$/) do

@@ -469,6 +469,30 @@ window.i18n.locale_data = {
          null,
          "Dentro de %s, también reservado: %s"
       ],
+      "Starts": [
+         null,
+         "Comienzo"
+      ],
+      "Ends": [
+         null,
+         "Final"
+      ],
+      "Open all": [
+         null,
+         "Abrir todos"
+      ],
+      "Close all": [
+         null,
+         "Cerrar todos"
+      ],
+      "%s time slots": [
+         null,
+         "%s horarios"
+      ],
+      "%s periods": [
+         null,
+         "%s períodos"
+      ],
       "Tags": [
          null,
          "Etiquetas"

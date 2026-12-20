@@ -2353,6 +2353,24 @@ msgstr "Modifier le code d'inventaire"
 msgid "In package %s, also booked: %s"
 msgstr "Dans le paquet %s, également réservé : %s"
 
+msgid "Starts"
+msgstr "Début"
+
+msgid "Ends"
+msgstr "Fin"
+
+msgid "Open all"
+msgstr "Tout ouvrir"
+
+msgid "Close all"
+msgstr "Tout fermer"
+
+msgid "%s time slots"
+msgstr "%s horaires"
+
+msgid "%s periods"
+msgstr "%s périodes"
+
 msgid "Tags"
 msgstr "Étiquettes"
 

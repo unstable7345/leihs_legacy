@@ -47,5 +47,14 @@ $.views.tags
 
   day: (date)-> moment(date).format("dddd")
 
+  # e.g. "lun. 21/12", with the year if it is not the current one
+  weekdayAndDate: (date) ->
+    format = i18n.date.L
+    format = format.replace(/[^DM]*YYYY[^DM]*/, "") if moment(date).year() == moment().year()
+    moment(date).format("ddd #{format}")
+
+  # e.g. "12:00", empty for whole days
+  timeOfDay: (time) -> if time then time.substr(0, 5) else ""
+
   dateAndTime: (date) ->
     "#{$.views.tags.diffToday.render(date)} #{moment(date).format("LT")}"

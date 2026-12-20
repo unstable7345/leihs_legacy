@@ -9,11 +9,12 @@ class window.App.OrdersApproveController extends Spine.Controller
     order = @order ? App.Order.findOrBuild trigger.closest("[data-id]").data()
     done = @done ? =>
       line = trigger.closest(".line")
+      return @approved(line, order) if @approved?
       line.html App.Render "manage/views/orders/line_approved", order, { accessRight: App.AccessRight, currentUserRole: App.User.current.role } if line?
     fail = @fail ? (response)=>
       callback = =>
         line = trigger.closest(".line")
-        new App.OrdersApproveFailedController {order: order, line: line, trigger: trigger, error: response.responseText, done: @done}
+        new App.OrdersApproveFailedController {order: order, line: line, trigger: trigger, error: response.responseText, done: done}
         App.Button.enable trigger
       @fetchData order, callback
     comment = if @comment?

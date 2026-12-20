@@ -3044,6 +3044,30 @@ window.i18n.locale_data = {
          null,
          "Im Paket %s, ebenfalls reserviert: %s"
       ],
+      "Starts": [
+         null,
+         "Beginn"
+      ],
+      "Ends": [
+         null,
+         "Ende"
+      ],
+      "Open all": [
+         null,
+         "Alli ufmache"
+      ],
+      "Close all": [
+         null,
+         "Alli zuemache"
+      ],
+      "%s time slots": [
+         null,
+         "%s Zitfänschter"
+      ],
+      "%s periods": [
+         null,
+         "%s Ziitrüüm"
+      ],
       "Tags": [
          null,
          "Etikette"

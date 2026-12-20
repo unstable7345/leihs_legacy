@@ -2344,6 +2344,24 @@ msgstr "Edit inventory code"
 msgid "In package %s, also booked: %s"
 msgstr "In package %s, also booked: %s"
 
+msgid "Starts"
+msgstr "Starts"
+
+msgid "Ends"
+msgstr "Ends"
+
+msgid "Open all"
+msgstr "Open all"
+
+msgid "Close all"
+msgstr "Close all"
+
+msgid "%s time slots"
+msgstr "%s time slots"
+
+msgid "%s periods"
+msgstr "%s periods"
+
 msgid "Tags"
 msgstr "Tags"
 

@@ -2992,6 +2992,30 @@ window.i18n.locale_data = {
          null,
          "In package %s, also booked: %s"
       ],
+      "Starts": [
+         null,
+         "Starts"
+      ],
+      "Ends": [
+         null,
+         "Ends"
+      ],
+      "Open all": [
+         null,
+         "Open all"
+      ],
+      "Close all": [
+         null,
+         "Close all"
+      ],
+      "%s time slots": [
+         null,
+         "%s time slots"
+      ],
+      "%s periods": [
+         null,
+         "%s periods"
+      ],
       "Tags": [
          null,
          "Tags"

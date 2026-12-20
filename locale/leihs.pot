@@ -2314,6 +2314,24 @@ msgstr ""
 msgid "In package %s, also booked: %s"
 msgstr ""
 
+msgid "Starts"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "Open all"
+msgstr ""
+
+msgid "Close all"
+msgstr ""
+
+msgid "%s time slots"
+msgstr ""
+
+msgid "%s periods"
+msgstr ""
+
 msgid "Tags"
 msgstr ""
 

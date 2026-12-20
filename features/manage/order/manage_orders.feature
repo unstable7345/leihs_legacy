@@ -45,8 +45,8 @@ Feature: Edit order
     Then I see all pending verifiable orders
     Then I see who placed this order on the order line and can view a popup with user details
     And I see the order's creation date on the order line
-    And I see the number of items on the order line and can view a popup containing the items ordered
-    And I see the duration of the order on the order line
+    And I see the items ordered on the order line
+    And I see the start and the end of the order on the order line
     And I see the purpose on the order line
     And I can approve the order
     And I can reject the order
@@ -61,8 +61,8 @@ Feature: Edit order
     Then I see all verified and approved orders
     And I see who placed this order on the order line and can view a popup with user details
     And I see the order's creation date on the order line
-    And I see the number of items on the order line and can view a popup containing the items ordered
-    And I see the duration of the order on the order line
+    And I see the items ordered on the order line
+    And I see the start and the end of the order on the order line
     And I see the order's status on the order line
 
   Scenario: Displaying the tab of rejected orders
@@ -73,8 +73,8 @@ Feature: Edit order
     Then I see all verifiable rejected orders
     And I see who placed this order on the order line and can view a popup with user details
     And I see the order's creation date on the order line
-    And I see the number of items on the order line and can view a popup containing the items ordered
-    And I see the duration of the order on the order line
+    And I see the items ordered on the order line
+    And I see the start and the end of the order on the order line
     And I see the order's status on the order line
 
   Scenario: Remove filter that shows orders to be verified
