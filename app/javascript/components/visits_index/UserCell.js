@@ -7,6 +7,11 @@ class UserCell extends React.Component {
     super()
   }
 
+  // the Popup gets the element it opens from only when it renders again
+  componentDidMount() {
+    this.forceUpdate()
+  }
+
   renderUserDetails() {
     return (
       <div className="row width-xl min-height-s padding-right-s padding-left-s">
@@ -76,10 +81,12 @@ class UserCell extends React.Component {
   }
 
   render() {
+    // the popup of the old components (components/popup.jsx)
+    const Popup = window.Popup
     return [
       <div
         ref={(ref) => (this.popup = ref)}
-        className="line-col col1of5 click-popup"
+        className="click-popup"
         key={`user-${this.props.id}-${this.props.visit_id}`}>
         <strong>
           {this.props.firstname} {this.props.lastname}

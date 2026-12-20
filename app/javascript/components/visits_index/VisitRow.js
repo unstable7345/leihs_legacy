@@ -1,37 +1,27 @@
 import React from 'react'
-import ReservationsCell from './ReservationsCell'
 import UserCell from './UserCell'
-import DaysRemindersCell from './DaysRemindersCell'
+import DayCell from './DayCell'
+import { articles, articleNames, period, durationText } from './articles'
 const Flash = window.App.Flash
 
+// A visit as a row of the table (the rows of the list of orders, see
+// orders-table.sass and visits-table.sass): name, article, start, end, day and
+// the buttons. With more than one article, they open in rows of their own.
 class VisitRow extends React.Component {
   constructor() {
     super()
     this.state = {
-      deleted: false
+      deleted: false,
+      reminderSent: false
     }
   }
 
-  diffToday(date) {
-    let tmp
-    if (moment().startOf('day').diff(moment(date).startOf('day'), 'days') == 0) {
-      tmp = _jed('Today')
-    } else {
-      tmp = moment(date).startOf('day').from(moment().startOf('day'))
-    }
-    return tmp
+  daysAgo() {
+    return moment().startOf('day').diff(moment(this.props.v.date).startOf('day'), 'days')
   }
 
   isOverdue() {
-    return moment().startOf('day').diff(moment(this.props.v.date).startOf('day'), 'days') >= 1
-  }
-
-  renderFromDate() {
-    if (this.isOverdue()) {
-      return <strong>{this.diffToday(this.props.v.date)}</strong>
-    } else {
-      return this.diffToday(this.props.v.date)
-    }
+    return this.daysAgo() >= 1
   }
 
   typeLabel() {
@@ -99,7 +89,7 @@ class VisitRow extends React.Component {
 
   renderButton() {
     return (
-      <div className="col1of5 line-col line-actions">
+      <div className="line-actions">
         {this.state.deleted && (
           <strong>
             {`${_jed('Deleted')} `}
@@ -147,23 +137,106 @@ class VisitRow extends React.Component {
     )
   }
 
-  render() {
+  renderArticle(a) {
     return (
-      <div data-id={this.props.v.id} key={this.props.v.id} className="line row focus-hover-thin">
+      <span>
+        {a.quantity > 1 && <span className="order-quantity">{a.quantity} &times; </span>}
+        {a.name}
+      </span>
+    )
+  }
+
+  renderArticles(list) {
+    const v = this.props.v
+    if (list.length > 1) {
+      const names = articleNames(list)
+      return (
+        <div>
+          <button
+            aria-controls={`visit-articles-${v.id}`}
+            aria-expanded={this.props.expanded ? 'true' : 'false'}
+            className="order-toggle"
+            data-visit-toggle
+            onClick={() => this.props.onToggle(v.id)}
+            type="button">
+            <i className="fa fa-chevron-right" />{' '}
+            <strong>
+              {v.quantity} {_jed(v.quantity, 'Item', 'Items')}
+            </strong>
+          </button>
+          <div className="order-note order-names text-ellipsis" title={names}>
+            {names}
+          </div>
+        </div>
+      )
+    }
+    return <div>{list.map((a) => this.renderArticle(a))}</div>
+  }
+
+  renderStart(p) {
+    return (
+      <div>
+        {window.App.Dates.weekdayAndDate(p.start_date)}{' '}
+        <strong>{window.App.Dates.timeOfDay(p.start_time)}</strong>
+        {p.count > 1 && <div className="order-note">{p.countText}</div>}
+      </div>
+    )
+  }
+
+  renderEnd(p) {
+    return (
+      <div>
+        {p.several_days && window.App.Dates.weekdayAndDate(p.end_date)}{' '}
+        <strong>{window.App.Dates.timeOfDay(p.end_time)}</strong>
+        {p.count == 1 && (
+          <div className="order-note">{durationText(this.props.v.reservations)}</div>
+        )}
+      </div>
+    )
+  }
+
+  renderOpenArticles(list) {
+    return (
+      <div
+        className="order-articles"
+        hidden={!this.props.expanded}
+        id={`visit-articles-${this.props.v.id}`}>
+        {list.map((a) => (
+          <div className="orders-table-row visits-table-row" key={a.key}>
+            <div />
+            <div>{this.renderArticle(a)}</div>
+            <div>
+              {window.App.Dates.weekdayAndDate(a.start_date)}{' '}
+              <strong>{window.App.Dates.timeOfDay(a.start_time)}</strong>
+            </div>
+            <div>
+              {a.several_days && window.App.Dates.weekdayAndDate(a.end_date)}{' '}
+              <strong>{window.App.Dates.timeOfDay(a.end_time)}</strong>
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  render() {
+    const v = this.props.v
+    const list = articles(v.reservations)
+    const p = period(list)
+    return (
+      <div data-id={v.id} className="line order-line visit-line focus-hover-thin">
         {this.isOverdue() && <div className="line-info red" />}
-        <UserCell visit_id={this.props.v.id} {...this.props.v.user} />
-        <div className="col1of5 line-col">{this.renderFromDate()}</div>
-        <ReservationsCell
-          visit_id={this.props.v.id}
-          quantity={this.props.v.quantity}
-          reservations={this.props.v.reservations}
-        />
-        <DaysRemindersCell
-          isOverdue={this.isOverdue()}
-          reminderSent={this.state.reminderSent}
-          v={this.props.v}
-        />
-        {this.renderButton()}
+        <div className="orders-table-row visits-table-row">
+          <div className="order-person">
+            <UserCell visit_id={v.id} {...v.user} />
+          </div>
+          {this.renderArticles(list)}
+          {p ? this.renderStart(p) : <div />}
+          {p ? this.renderEnd(p) : <div />}
+          <DayCell daysAgo={this.daysAgo()} reminderSent={this.state.reminderSent} v={v} />
+          {this.renderButton()}
+        </div>
+        {list.length > 1 && this.renderOpenArticles(list)}
       </div>
     )
   }

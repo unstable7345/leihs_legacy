@@ -1,5 +1,7 @@
 import React from 'react'
 import VisitRow from './visits_index/VisitRow'
+import ListPages, { SIZES } from './visits_index/ListPages'
+import { articles } from './visits_index/articles'
 import cx from 'classnames'
 
 // NOTE: tmp. workaround for bundling bug
@@ -7,9 +9,21 @@ import cx from 'classnames'
 const f = window.lodash
 
 const DatePickerWithInput = window.DatePickerWithInput
-const Scrolling = window.Scrolling
 const i18n = window.i18n
 
+// how many visits a page has, remembered in the browser
+const PER_PAGE_KEY = 'visitsPerPage'
+
+function savedPerPage() {
+  try {
+    const saved = parseInt(localStorage.getItem(PER_PAGE_KEY), 10)
+    return SIZES.includes(saved) ? saved : 20
+  } catch (e) {
+    return 20
+  }
+}
+
+// The list of visits as a table with pages, like the list of orders
 class VisitsIndex extends React.Component {
   constructor(props) {
     super()
@@ -20,67 +34,36 @@ class VisitsIndex extends React.Component {
       startDate: props.start_date ? moment(props.start_date).format(i18n.date.L) : '',
       endDate: props.end_date ? moment(props.end_date).format(i18n.date.L) : '',
       verification: 'irrelevant',
-      offset: 0,
+      page: 1,
+      perPage: savedPerPage(),
+      totalCount: 0,
       visits: [],
-      isLoadedAll: false,
-      loadingFirstPage: true
+      loading: true,
+      expanded: {}
     }
 
     this.currentRequest = null
+    this.delayedReloadList = f.debounce(this.reloadList.bind(this), 300)
   }
 
   componentDidMount() {
-    Scrolling.mount(this.onScroll.bind(this))
-    this.reloadList()
-  }
-
-  componentWillUnmount() {
-    Scrolling.unmount(this.onScroll.bind(this))
-  }
-
-  onScroll() {
-    this.tryLoadNext()
-  }
-
-  reloadList() {
-    if (this.currentRequest) {
-      this.currentRequest.abort()
-    }
-
-    this.setState(
-      {
-        visits: [],
-        offset: 0,
-        isLoadedAll: false,
-        loadingFirstPage: true
-      },
-      () => {
-        this.loadNext()
-      }
-    )
-  }
-
-  loadNext() {
-    this.loading = true
     this.fetch()
   }
 
-  tryLoadNext() {
-    if (this.loading) {
-      return
+  componentWillUnmount() {
+    if (this.currentRequest) {
+      this.currentRequest.abort()
     }
+  }
 
-    if (!this.state.isLoadedAll && Scrolling._isBottom()) {
-      this.loadNext()
-    }
+  // a filter changed: from the first page again
+  reloadList() {
+    this.setState({ page: 1 }, this.fetch)
   }
 
   searchTermCallback(event) {
     const value = event.target.value
-    this.setState({ search_term: value }, () => {
-      var delayedReloadList = f.debounce(this.reloadList.bind(this), 300)
-      delayedReloadList()
-    })
+    this.setState({ search_term: value }, this.delayedReloadList)
   }
 
   formatDateForFetch(dateString) {
@@ -104,12 +87,13 @@ class VisitsIndex extends React.Component {
   }
 
   fetch() {
-    // if (this.currentXHRRequest) {
-    //   this.currentXHRRequest.abort()
-    //   this.currentXHRRequest = null
-    // }
+    if (this.currentRequest) {
+      this.currentRequest.abort()
+    }
+    const { page, perPage } = this.state
+    this.setState({ loading: true })
 
-    this.currentRequest = $.ajax({
+    const request = $.ajax({
       url: `/manage/${this.props.inventory_pool_id}/visits`,
       method: 'GET',
       dataType: 'json',
@@ -120,39 +104,68 @@ class VisitsIndex extends React.Component {
           start_date: this.formatDateForFetch(this.state.startDate),
           end_date: this.formatDateForFetch(this.state.endDate)
         },
-        offset: this.state.offset,
-        limit: 20,
+        offset: (page - 1) * perPage,
+        limit: perPage,
         paginate: false,
         verification: this.state.verification
-      }),
-      success: (data) => {
-        // this.currentXHRRequest = null
-        this.onFetchSuccessCallback(data)
-      },
-      error: () => {
-        // this.currentXHRRequest = null
+      })
+    })
+    this.currentRequest = request
+
+    request.done((data, status, xhr) => {
+      if (request !== this.currentRequest) {
+        return
       }
+      this.currentRequest = null
+      const totalCount = JSON.parse(xhr.getResponseHeader('X-Pagination')).total_count
+      const totalPages = Math.ceil(totalCount / perPage)
+      // with fewer visits than before, the page may not exist anymore: then
+      // the last one instead
+      if (page > 1 && page > totalPages) {
+        this.setState({ page: Math.max(1, totalPages) }, this.fetch)
+        return
+      }
+      this.setState({ visits: data, totalCount: totalCount, loading: false })
     })
   }
 
-  onFetchSuccessCallback(data) {
-    // const setStateCallback = data.length == 0 ? null : this.tryLoadNext
+  goToPage(page) {
+    window.scrollTo(0, 0)
+    this.setState({ page: page }, this.fetch)
+  }
 
-    this.setState(
-      (prevState) => {
-        return {
-          loadingFirstPage: false,
-          offset: prevState.offset + 20,
-          visits: prevState.visits.concat(data),
-          isLoadedAll: data.length == 0
-        }
-      },
-      () => {
-        this.loading = false
+  // stays on the page with the first visit shown until now
+  changePerPage(perPage) {
+    const firstIndex = (this.state.page - 1) * this.state.perPage
+    try {
+      localStorage.setItem(PER_PAGE_KEY, perPage)
+    } catch (e) {
+      // without storage it is only for now
+    }
+    window.scrollTo(0, 0)
+    this.setState({ perPage: perPage, page: Math.floor(firstIndex / perPage) + 1 }, this.fetch)
+  }
 
-        this.tryLoadNext()
-      }
-    )
+  // the visits whose articles open in rows of their own
+  openableIds() {
+    return this.state.visits.filter((v) => articles(v.reservations).length > 1).map((v) => v.id)
+  }
+
+  allExpanded() {
+    return this.openableIds().every((id) => this.state.expanded[id])
+  }
+
+  toggle(id) {
+    this.setState((prevState) => ({
+      expanded: Object.assign({}, prevState.expanded, { [id]: !prevState.expanded[id] })
+    }))
+  }
+
+  toggleAll() {
+    const value = !this.allExpanded()
+    const expanded = Object.assign({}, this.state.expanded)
+    this.openableIds().forEach((id) => (expanded[id] = value))
+    this.setState({ expanded: expanded })
   }
 
   onSelectEndDateCallback(dateString) {
@@ -216,20 +229,6 @@ class VisitsIndex extends React.Component {
     )
   }
 
-  renderPaginationLoading() {
-    if (this.state.isLoadedAll) {
-      return null
-    } else {
-      return (
-        <div className="line row focus-hover-thin">
-          <div className="height-s" />
-          <div className="loading-bg" />
-          <div className="height-s" />
-        </div>
-      )
-    }
-  }
-
   renderResultLoading() {
     return (
       <div>
@@ -251,24 +250,46 @@ class VisitsIndex extends React.Component {
   }
 
   renderLinesTable() {
-    return (
-      <div>
-        {this.state.visits.map((v) => (
-          <VisitRow key={v.id} v={v} />
-        ))}
-        {this.renderPaginationLoading()}
-      </div>
-    )
+    return this.state.visits.map((v) => (
+      <VisitRow
+        expanded={!!this.state.expanded[v.id]}
+        key={v.id}
+        onToggle={this.toggle.bind(this)}
+        v={v}
+      />
+    ))
   }
 
   renderResult() {
-    if (this.state.loadingFirstPage && this.state.visits.length == 0) {
+    if (this.state.loading) {
       return this.renderResultLoading()
     } else if (this.state.visits.length == 0) {
       return this.renderResultNothingFound()
     } else {
       return this.renderLinesTable()
     }
+  }
+
+  renderHeader() {
+    const openable = !this.state.loading && this.openableIds().length > 0
+    return (
+      <div className="orders-table-row visits-table-row orders-table-header">
+        <div>{_jed('Name')}</div>
+        <div>{_jed('Item')}</div>
+        <div>{_jed('Starts')}</div>
+        <div>{_jed('Ends')}</div>
+        <div>{_jed('Day')}</div>
+        <div className="text-align-right">
+          <button
+            className={cx('button white small', { invisible: !openable })}
+            data-toggle-all-visits
+            onClick={this.toggleAll.bind(this)}
+            type="button">
+            {openable && this.allExpanded() ? _jed('Close all') : _jed('Open all')}
+          </button>
+        </div>
+      </div>
+    )
   }
 
   render() {
@@ -344,14 +365,20 @@ class VisitsIndex extends React.Component {
               </select>
             </div>
           </div>
-          <div className="table">
-            <div className="table-row">
-              <div
-                className="table-cell list-of-lines even separated-top padding-bottom-s min-height-l"
-                id="visits">
-                {this.renderResult()}
-              </div>
-            </div>
+          {this.renderHeader()}
+          <div
+            className="list-of-lines even separated-top padding-bottom-s min-height-l"
+            id="visits">
+            {this.renderResult()}
+          </div>
+          <div id="list-pages">
+            <ListPages
+              onPage={this.goToPage.bind(this)}
+              onPerPage={this.changePerPage.bind(this)}
+              page={this.state.page}
+              perPage={this.state.perPage}
+              totalCount={this.state.totalCount}
+            />
           </div>
         </div>
       </div>

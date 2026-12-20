@@ -15,17 +15,32 @@ class Manage::VisitsController < Manage::ApplicationController
             current_inventory_pool
             .visits
             .filter2(params)
-            .includes(user: :emails)
             .where(type: type_param)
             .where(is_approved: true)
-            .offset(offset_param)
-            .limit(limit_param)
+
+          # the pages of the list need how many visits there are in all
+          headers['X-Pagination'] = {
+            total_count: visits.reorder(nil).count,
+            per_page: limit_param.to_i,
+            offset: offset_param.to_i
+          }.to_json
+
+          visits = visits.includes(user: :emails)
+                         .offset(offset_param)
+                         .limit(limit_param)
 
           visits_json = visits.as_json(
             include: [{ user: { methods: :image_url,
                                 include: :delegator_user } },
                       :reservations]
           )
+
+          # the names of all models and options at once, not one by one
+          reservations_json = visits_json.flat_map { |v| v['reservations'] }
+          model_ids = reservations_json.map { |r| r['model_id'] }.compact.uniq
+          option_ids = reservations_json.map { |r| r['option_id'] }.compact.uniq
+          names = (Model.where(id: model_ids).to_a + Option.where(id: option_ids).to_a)
+                  .to_h { |record| [record.id, record.name] }
 
           visits_json.each do |v|
             user = User.find(v['user_id'])
@@ -38,10 +53,7 @@ class Manage::VisitsController < Manage::ApplicationController
             v['user']['extended_info'] = nil
 
             v['reservations'].each do |r|
-              object = \
-                Model.find_by_id(r['model_id']) ||
-                Option.find_by_id(r['option_id'])
-              r['model_name'] = object.name
+              r['model_name'] = names[r['model_id'] || r['option_id']]
             end
 
             v['emails'] = \

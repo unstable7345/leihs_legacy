@@ -1,0 +1,14 @@
+// The list of visits as a table: the rows and styles of the list of orders
+// (orders-table.sass) with columns of its own
+
+.orders-table-row.visits-table-row
+  grid-template-columns: minmax(0, 17fr) minmax(0, 29fr) minmax(0, 13fr) minmax(0, 12fr) minmax(0, 13fr) 184px
+
+// the red line of an overdue visit
+.line.visit-line
+  position: relative
+
+// a visit still to come
+.order-state.grey
+  background: rgba($grey, 0.15)
+  color: $darkgrey

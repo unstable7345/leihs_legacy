@@ -13,6 +13,17 @@ App.Duration =
     unit = if lowercase then _jed(n, 'hour', 'hours') else _jed(n, 'Hour', 'Hours')
     "#{hours} #{unit}"
 
+# Dates and times in the tables of the lists of orders and visits
+App.Dates =
+  # e.g. "lun. 21/12", with the year if it is not the current one
+  weekdayAndDate: (date) ->
+    format = i18n.date.L
+    format = format.replace(/[^DM]*YYYY[^DM]*/, "") if moment(date).year() == moment().year()
+    moment(date).format("ddd #{format}")
+
+  # e.g. "12:00", empty for whole days
+  timeOfDay: (time) -> if time then time.substr(0, 5) else ""
+
 $.views.tags
 
   diffDates: (firstDate, secondDate) ->
@@ -47,14 +58,9 @@ $.views.tags
 
   day: (date)-> moment(date).format("dddd")
 
-  # e.g. "lun. 21/12", with the year if it is not the current one
-  weekdayAndDate: (date) ->
-    format = i18n.date.L
-    format = format.replace(/[^DM]*YYYY[^DM]*/, "") if moment(date).year() == moment().year()
-    moment(date).format("ddd #{format}")
+  weekdayAndDate: (date) -> App.Dates.weekdayAndDate date
 
-  # e.g. "12:00", empty for whole days
-  timeOfDay: (time) -> if time then time.substr(0, 5) else ""
+  timeOfDay: (time) -> App.Dates.timeOfDay time
 
   dateAndTime: (date) ->
     "#{$.views.tags.diffToday.render(date)} #{moment(date).format("LT")}"
