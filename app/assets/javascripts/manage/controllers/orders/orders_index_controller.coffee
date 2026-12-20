@@ -33,7 +33,7 @@ class window.App.OrdersIndexController extends Spine.Controller
       return unless request == @request
       return unless @pages.set JSON.parse(xhr.getResponseHeader("X-Pagination"))
       orders = (App.Order.find(datum.id) for datum in data)
-      @fetchUsers(orders).done =>
+      @fetchUsers orders, =>
         @fetchReservations orders, =>
           @fetchArticles orders, =>
             @render orders if request == @request
@@ -79,16 +79,20 @@ class window.App.OrdersIndexController extends Spine.Controller
     done = _.after requests.length, callback
     request.always(-> do done) for request in requests
 
-  fetchUsers: (orders)=>
-    ids = _.filter (_.map orders, (c) -> c.user_id), (id) -> not App.User.exists(id)?
-    return {done: (c)=>c()} unless ids.length
-    App.User.ajaxFetch
-      data: $.param
-        ids: _.uniq(ids)
-        all: true
-    .done (data)=>
-      users = (App.User.find datum.id for datum in data)
-      App.User.fetchDelegators users
+  # paginate: false, or the server leaves out everyone after the first 20
+  fetchUsers: (orders, callback)=>
+    ids = _.filter _.uniq(_.map orders, (o) -> o.user_id), (id) -> not App.User.exists(id)?
+    return do callback unless ids.length
+    done = _.after Math.ceil(ids.length/50), callback
+    _(ids).each_slice 50, (slice)=>
+      App.User.ajaxFetch
+        data: $.param
+          ids: slice
+          all: true
+          paginate: false
+      .done (data)=>
+        App.User.fetchDelegators (App.User.find datum.id for datum in data)
+        do done
 
   render: (orders)=>
     @list.html if orders.length

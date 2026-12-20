@@ -49,6 +49,7 @@ class window.App.User extends Spine.Model
         dataType: "json",
         data:
           ids: delegator_user_ids
+          paginate: false
       .done (data) ->
         App.User.addRecord new App.User(datum) for datum in data
         callback?()
